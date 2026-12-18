@@ -19,6 +19,8 @@ export default function CutTiles() {
   const [active, setActive] = useState(null);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [retryCount, setRetryCount] = useState(0);
   const requestId = useRef(0);
   const activeGroup = GROUPS.find((g) => g.id === active);
 
@@ -30,17 +32,30 @@ export default function CutTiles() {
     const group = GROUPS.find((g) => g.id === active);
     const id = ++requestId.current;
     setLoading(true);
-    Promise.all(group.queries.map((q) => fetch(`/api/catalog/search?q=${encodeURIComponent(q)}`).then((r) => r.json())))
+    setError(null);
+    Promise.all(group.queries.map(async (q) => {
+      const response = await fetch(`/api/catalog/search?q=${encodeURIComponent(q)}`);
+      const data = await response.json();
+      if (!response.ok || !Array.isArray(data)) throw new Error(data?.message || "We could not load these cuts. Please try again.");
+      return data;
+    }))
       .then((results) => {
         if (id !== requestId.current) return;
         const seen = new Map();
         results.flat().forEach((p) => seen.set(p.id, p));
         setProducts([...seen.values()]);
       })
+      .catch((err) => {
+        if (id === requestId.current) {
+          setError(err.message || "We could not load these cuts. Please try again.");
+          setProducts([]);
+        }
+      })
       .finally(() => {
         if (id === requestId.current) setLoading(false);
       });
-  }, [active]);
+    return () => { ++requestId.current; };
+  }, [active, retryCount]);
 
   return (
     <div className="cuts-wrap">
@@ -72,6 +87,11 @@ export default function CutTiles() {
           </div>
           {loading ? (
             <p className="cow-results-status">Finding cuts…</p>
+          ) : error ? (
+            <div className="cow-results-status" role="alert">
+              <p>{error}</p>
+              <button type="button" className="btn btn-outline-dark btn-sm" onClick={() => setRetryCount((n) => n + 1)}>Try again</button>
+            </div>
           ) : products.length ? (
             <div className="grid-4">
               {products.map((p) => (

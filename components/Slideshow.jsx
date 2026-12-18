@@ -53,6 +53,12 @@ export default function Slideshow({ items }) {
             className={`slideshow-slide ${i === index ? "is-active" : ""}`}
             aria-hidden={i !== index}
             onClick={() => i === index && lightbox.open(i)}
+            onKeyDown={(e) => {
+              if (i === index && (e.key === "Enter" || e.key === " ")) {
+                e.preventDefault();
+                lightbox.open(i);
+              }
+            }}
             role="button"
             tabIndex={i === index ? 0 : -1}
             aria-label={`Expand ${g.label}`}

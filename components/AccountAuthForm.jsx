@@ -24,36 +24,41 @@ export default function AccountAuthForm() {
       password: formData.get("password")?.toString(),
     };
 
-    let result;
-    if (mode === "reset") {
-      if (resetStep === "phone") {
-        result = await sendPasswordResetCode({ phone: payload.phone });
-        if (result.ok) {
-          setResetPhone(payload.phone);
-          setResetStep("code");
+    try {
+      let result;
+      if (mode === "reset") {
+        if (resetStep === "phone") {
+          result = await sendPasswordResetCode({ phone: payload.phone });
+          if (result.ok) {
+            setResetPhone(payload.phone);
+            setResetStep("code");
+          }
+        } else if (resetStep === "code") {
+          result = await verifyPasswordResetCode({ code: formData.get("code")?.toString().trim() });
+          if (result.ok) setResetStep("password");
+        } else {
+          result = await resetCustomerPassword({ phone: resetPhone, password: payload.password });
         }
-      } else if (resetStep === "code") {
-        result = await verifyPasswordResetCode({ code: formData.get("code")?.toString().trim() });
-        if (result.ok) setResetStep("password");
       } else {
-        result = await resetCustomerPassword({ phone: resetPhone, password: payload.password });
+        result = mode === "login" ? await loginCustomer(payload) : await createCustomerAccount(payload);
       }
-    } else {
-      result = mode === "login" ? await loginCustomer(payload) : await createCustomerAccount(payload);
-    }
-    setPending(false);
 
-    if (!result.ok) {
-      setMessage(result.message);
-      return;
-    }
+      if (!result.ok) {
+        setMessage(result.message);
+        return;
+      }
 
-    if (mode === "reset" && resetStep !== "password") {
-      setMessage(result.message);
-      return;
-    }
+      if (mode === "reset" && resetStep !== "password") {
+        setMessage(result.message);
+        return;
+      }
 
-    router.refresh();
+      router.refresh();
+    } catch {
+      setMessage("We could not connect to the account service. Please try again shortly.");
+    } finally {
+      setPending(false);
+    }
   }
 
   function switchMode(nextMode) {
@@ -85,7 +90,7 @@ export default function AccountAuthForm() {
           {(mode !== "reset" || resetStep === "phone") && (
             <div className="field">
               <label htmlFor="account-phone">Phone number</label>
-              <input id="account-phone" name="phone" required placeholder="07XX XXX XXX" defaultValue={resetPhone} />
+              <input id="account-phone" name="phone" type="tel" autoComplete="tel" required placeholder="07XX XXX XXX" defaultValue={resetPhone} />
             </div>
           )}
           {mode === "reset" && resetStep === "code" && (
@@ -101,19 +106,19 @@ export default function AccountAuthForm() {
             </div>
           )}
 
-          {message && <p style={{ color: "var(--beef)", marginBottom: 16 }}>{message}</p>}
+          {message && <p role="status" style={{ color: "var(--beef)", marginBottom: 16 }}>{message}</p>}
 
           <button type="submit" className="btn btn-gold" disabled={pending} style={{ width: "100%", justifyContent: "center" }}>
             {pending ? "Please wait..." : mode === "login" ? "Sign in" : mode === "create" ? "Create account" : resetStep === "phone" ? "Send SMS code" : resetStep === "code" ? "Verify code" : "Reset password"}
           </button>
 
           {mode === "login" && (
-            <button type="button" onClick={() => switchMode("reset")} style={{ marginTop: 14, background: "none", border: "none", color: "var(--gold-deep)", padding: 0 }}>
+            <button type="button" disabled={pending} onClick={() => switchMode("reset")} style={{ marginTop: 14, background: "none", border: "none", color: "var(--gold-deep)", padding: 0 }}>
               Forgot password?
             </button>
           )}
           {mode === "reset" && (
-            <button type="button" onClick={() => switchMode("login")} style={{ marginTop: 14, background: "none", border: "none", color: "var(--gold-deep)", padding: 0 }}>
+            <button type="button" disabled={pending} onClick={() => switchMode("login")} style={{ marginTop: 14, background: "none", border: "none", color: "var(--gold-deep)", padding: 0 }}>
               Back to sign in
             </button>
           )}
@@ -128,6 +133,7 @@ export default function AccountAuthForm() {
         <button
           type="button"
           className="btn btn-outline-dark"
+          disabled={pending}
           onClick={() => {
             switchMode(mode === "login" ? "create" : "login");
           }}

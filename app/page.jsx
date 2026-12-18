@@ -5,14 +5,20 @@ import SectionHead from "@/components/SectionHead";
 import ProductCard from "@/components/ProductCard";
 import Counter from "@/components/Counter";
 import { services, feedlotStages, whyUs } from "@/data/site";
-import { getCategoryProducts } from "@/lib/campdavid/catalog";
+import { CatalogUnavailableError, getCategoryProducts } from "@/lib/campdavid/catalog";
 
 export const revalidate = 60;
 
 const marqueeItems = ["Dry-aged ribeye", "Feedlot finished", "Farm-to-table trace", "Wholesale supply", "Nairobi · Kenya", "Grade A beef"];
 
 export default async function Home() {
-  const products = await getCategoryProducts("all");
+  let products = [], catalogError = null;
+  try {
+    products = await getCategoryProducts("all");
+  } catch (error) {
+    if (!(error instanceof CatalogUnavailableError)) throw error;
+    catalogError = error.message;
+  }
   return (
     <>
       <section className="hero" style={{ padding: 0 }}>
@@ -102,6 +108,7 @@ export default async function Home() {
       <section>
         <div className="wrap">
           <SectionHead eyebrow="The cuts" title="Shop premium beef" sub="Browse our cuts and order straight from this site." />
+          {catalogError && <p role="status">{catalogError}</p>}
           <div className="grid-4">
             {products.slice(0, 4).map((p) => <ProductCard key={p.id} product={p} />)}
           </div>

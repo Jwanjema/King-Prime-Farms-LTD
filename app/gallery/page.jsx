@@ -11,7 +11,7 @@ export default function Gallery() {
         <div className="wrap">
           <div className="eyebrow tag">In the field</div>
           <h1>Gallery</h1>
-          <p className="lead">Feedlot and cattle, straight from the pens — the operation in pictures.</p>
+          <p className="lead">Cattle, sheep and goats, straight from the pens — the operation in pictures.</p>
         </div>
       </div>
 
@@ -23,6 +23,22 @@ export default function Gallery() {
             sub="Real shots from our pens, unedited. Use the arrows, or pick a frame below."
           />
           <Slideshow items={galleryItems} />
+          <div className="gallery-videos">
+            <figure>
+              <video controls playsInline preload="metadata" aria-label="Around the farm, video one">
+                <source src="/videos/gallery/farm-446596.mp4" type="video/mp4" />
+                <a href="/videos/gallery/farm-446596.mp4">Watch the farm video</a>
+              </video>
+              <figcaption>Around the farm</figcaption>
+            </figure>
+            <figure>
+              <video controls playsInline preload="metadata" aria-label="Around the farm, video two">
+                <source src="/videos/gallery/farm-446600.mp4" type="video/mp4" />
+                <a href="/videos/gallery/farm-446600.mp4">Watch the farm video</a>
+              </video>
+              <figcaption>Life in the pens</figcaption>
+            </figure>
+          </div>
         </div>
       </section>
     </>

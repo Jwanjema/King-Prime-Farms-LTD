@@ -29,16 +29,20 @@ export default function CheckoutForm({ outlets, customer }) {
       desc: formData.get("desc")?.toString().trim() || "",
     };
 
-    const result = await submitOrder(cartItems, formFields);
-    setPending(false);
+    try {
+      const result = await submitOrder(cartItems, formFields);
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
 
-    if (!result.ok) {
-      setError(result.message);
-      return;
+      clearCart();
+      router.push(`/checkout/${result.orderNumber}/pay?phone=${encodeURIComponent(formFields.phone)}`);
+    } catch {
+      setError("We could not confirm your order. Your cart has been kept. Please check My Orders before trying again.");
+    } finally {
+      setPending(false);
     }
-
-    clearCart();
-    router.push(`/checkout/${result.orderNumber}/pay?phone=${encodeURIComponent(formFields.phone)}`);
   }
 
   const subtotal = getSubtotal();

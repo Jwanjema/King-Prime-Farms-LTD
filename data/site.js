@@ -301,12 +301,16 @@ export const systemScreens = [
 ];
 
 export const galleryItems = [
+  { label: "Cattle at the feeding trough", img: "/images/gallery/cattle-feeding-line.jpg", w: 1600, h: 1200 },
+  { label: "A sunny day in the cattle pens", img: "/images/gallery/cattle-sunlit-pen.jpg", w: 1600, h: 1200 },
+  { label: "Our mixed herd at feeding time", img: "/images/gallery/cattle-mixed-herd.jpg", w: 1600, h: 1200 },
+  { label: "Sheep in their shelter", img: "/images/gallery/sheep-in-shelter.jpg", w: 1600, h: 1200 },
+  { label: "Goats at the feed rack", img: "/images/gallery/goats-feeding.jpg", w: 1600, h: 1200 },
   { label: "Pen 3, dusk", img: "/images/gallery/pen-3-dusk.jpg", w: 1280, h: 960 },
   { label: "Pen 2, dusk", img: "/images/gallery/pen-2-dusk.jpg", w: 1280, h: 960 },
   { label: "Pen 5 signage", img: "/images/gallery/pen-5-signage.jpg", w: 960, h: 1280 },
   { label: "Pen 6, daylight", img: "/images/gallery/pen-6-daylight.jpg", w: 960, h: 1280 },
   { label: "K188", img: "/images/gallery/portrait-k188.jpg", w: 960, h: 1280 },
-  { label: "Calf", img: "/images/gallery/portrait-calf.jpg", w: 960, h: 1280 },
   { label: "Multi-breed stock", img: "/images/gallery/multi-breed.jpg", w: 1280, h: 960 },
   { label: "Boran, Sahiwal & crossbred", img: "/images/gallery/multi-breed-2.jpg", w: 960, h: 1280 },
   { label: "Bull portrait", img: "/images/gallery/bull-portrait.jpg", w: 1280, h: 960 },

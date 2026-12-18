@@ -2,13 +2,19 @@ import Image from "next/image";
 import CategoryFilterGrid from "@/components/CategoryFilterGrid";
 import SectionHead from "@/components/SectionHead";
 import CutTiles from "@/components/CutTiles";
-import { getCategories, getCategoryProducts } from "@/lib/campdavid/catalog";
+import { CatalogUnavailableError, getCategories, getCategoryProducts } from "@/lib/campdavid/catalog";
 
 export const metadata = { title: "Shop premium beef" };
 export const revalidate = 60;
 
 export default async function Products() {
-  const [categories, products] = await Promise.all([getCategories(), getCategoryProducts("all")]);
+  let categories = [], products = [], catalogError = null;
+  try {
+    [categories, products] = await Promise.all([getCategories(), getCategoryProducts("all")]);
+  } catch (error) {
+    if (!(error instanceof CatalogUnavailableError)) throw error;
+    catalogError = error.message;
+  }
   return (
     <>
       <div className="page-hero" style={{ position: "relative", overflow: "hidden" }}>
@@ -42,7 +48,7 @@ export default async function Products() {
             title="The catalogue"
             sub="Prices are indicative per kg; final weight is confirmed at packing."
           />
-          <CategoryFilterGrid categories={categories} initialProducts={products} />
+          <CategoryFilterGrid categories={categories} initialProducts={products} initialError={catalogError} />
         </div>
       </section>
     </>
